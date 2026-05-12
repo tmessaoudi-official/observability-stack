@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  validate:
+    name: Validate compose config
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Copy .env
+        run: cp .env.example .env
+
+      - name: Install Docker Compose plugin
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y docker-compose-plugin
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Lint YAML config files
+        run: |
+          pip install yamllint --quiet
+          yamllint -d relaxed \
+            docker/prometheus/prometheus.yml \
+            docker/loki/loki-config.yml \
+            docker/tempo/tempo-config.yml \
+            docker/otel-collector/otel-config.yml \
+            docker/promtail/promtail-config.yml \
+            docker/grafana/grafana.ini \
+            docker/grafana/provisioning/datasources/datasources.yml \
+            docker/grafana/provisioning/dashboards/dashboards.yml
+
+      - name: Validate Grafana dashboard JSON
+        run: |
+          for f in docker/grafana/provisioning/dashboards/*.json; do
+            echo "Checking $f ..."
+            python3 -c "import json, sys; json.load(open('$f'))" && echo "  OK"
+          done

@@ -1,0 +1,26 @@
+# Active environment config (contains passwords — never commit)
+.env
+
+# Local compose overrides (copy from docker-compose.override.yml.example to activate)
+docker-compose.override.yml
+
+# Persistent data directories (if bind-mounted locally instead of using named volumes)
+data/
+grafana-data/
+prometheus-data/
+loki-data/
+tempo-data/
+
+# Runtime files
+*.log
+*.pid
+positions.yaml
+
+# macOS
+.DS_Store
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo

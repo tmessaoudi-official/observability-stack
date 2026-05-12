@@ -1,0 +1,30 @@
+# docker-compose.override.yml — Local developer overrides
+#
+# This file is gitignored. Copy it from docker-compose.override.yml.example
+# and customize for your machine.
+#
+# Common use cases:
+#   - Mount a local app's log directory into Promtail
+#   - Expose additional internal ports for debugging
+#   - Set resource limits on services
+#   - Add extra scrape targets to Prometheus via config mount override
+#
+# Example: mount an extra log directory for Promtail to tail
+# services:
+#   promtail:
+#     volumes:
+#       - /path/to/my-app/storage/logs:/app-logs:ro
+#
+# Example: limit Prometheus memory (useful on machines with < 8 GB RAM)
+# services:
+#   prometheus:
+#     deploy:
+#       resources:
+#         limits:
+#           memory: 512m
+#
+# Example: expose OTel collector pprof for profiling
+# services:
+#   otel-collector:
+#     ports:
+#       - "1777:1777"

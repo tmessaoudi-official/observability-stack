@@ -1,0 +1,50 @@
+# config/packages/open_telemetry.yaml
+#
+# Requires the open-telemetry/opentelemetry-auto-symfony package.
+# Install: composer require open-telemetry/opentelemetry-auto-symfony \
+#                            open-telemetry/opentelemetry-auto-doctrine \
+#                            open-telemetry/opentelemetry-auto-http-async
+#
+# Set these environment variables in your app's .env or container config:
+#   OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+#   OTEL_SERVICE_NAME=my-symfony-app
+#   OTEL_SERVICE_VERSION=1.0.0
+#   APP_NAME=my-symfony-app
+#   APP_VERSION=1.0.0
+
+open_telemetry:
+  service:
+    name: '%env(APP_NAME)%'
+    version: '%env(APP_VERSION)%'
+    namespace: 'com.example'
+
+  exporters:
+    otlp:
+      # HTTP exporter (OTLP HTTP — collector port 4318)
+      endpoint: '%env(OTEL_EXPORTER_OTLP_ENDPOINT)%'
+      # For gRPC, switch to the otlp-grpc transport:
+      # endpoint: 'http://localhost:4317'
+      # transport: grpc
+
+  instrumentation:
+    symfony:
+      enabled: true
+      # Trace kernel events, controllers, console commands
+      request_response_propagation: true
+
+    doctrine:
+      enabled: true
+      # Captures SQL queries as spans (with sanitized parameters)
+      capture_parameters: false
+
+    http_client:
+      enabled: true
+      # Traces outgoing HTTP calls made via Symfony's HttpClient
+
+    cache:
+      enabled: true
+      # Traces Symfony cache reads and writes
+
+    messenger:
+      enabled: true
+      # Traces message dispatch and handling in Symfony Messenger
