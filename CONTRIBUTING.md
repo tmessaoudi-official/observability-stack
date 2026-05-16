@@ -9,7 +9,7 @@
 ## Getting started
 
 ```bash
-git clone https://github.com/takieddine-messaoudi/observability-stack
+git clone https://github.com/tmessaoudi-official/observability-stack
 cd observability-stack
 docker compose up -d
 ```
