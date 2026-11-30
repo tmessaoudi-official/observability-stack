@@ -140,7 +140,9 @@ Named Docker volumes store all data:
 `make clean` removes all volumes. `make down` preserves them.
 
 The Grafana admin password is applied only when `grafana_data` is created. A stack started before this
-change keeps its old password (possibly `admin`); set the new one without losing data:
+change keeps its old password (possibly `admin`), and its `.env` may still say `admin` too. Set a new one
+without losing data: empty the value in `.env` (`GRAFANA_ADMIN_PASSWORD=`), run `make setup` (it generates a
+random one), then, with the stack up:
 
 ```bash
 grep '^GRAFANA_ADMIN_PASSWORD=' .env | cut -d= -f2- | docker exec -i obs_grafana grafana cli admin reset-admin-password --password-from-stdin
