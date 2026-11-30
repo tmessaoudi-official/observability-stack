@@ -14,7 +14,7 @@ cd observability-stack
 docker compose up -d
 ```
 
-Dashboards are available at http://localhost:3000 (Grafana, admin/admin).
+Dashboards are available at http://localhost:3000 (Grafana, user `admin`, password from `.env`: `make status` prints it).
 
 ## Stack components
 
