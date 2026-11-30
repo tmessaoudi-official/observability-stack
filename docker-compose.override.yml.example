@@ -27,4 +27,4 @@
 # services:
 #   otel-collector:
 #     ports:
-#       - "1777:1777"
+#       - "${BIND_ADDRESS:-127.0.0.1}:1777:1777"   # keep the bind address, as in docker-compose.yml
