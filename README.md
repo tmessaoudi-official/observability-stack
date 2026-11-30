@@ -38,7 +38,8 @@ make up
 make status
 ```
 
-Grafana is available at **http://localhost:3000** (admin / admin).
+Grafana is available at **http://localhost:3000**: user `admin`, with the random password `make setup`
+wrote to `.env` (`make status` prints it). The stack refuses to start without one.
 
 All datasources (Prometheus, Loki, Tempo) and dashboards are pre-provisioned —
 no clicks required.
@@ -119,6 +120,12 @@ Promtail runs independently and ships Docker container logs directly to Loki.
 
 All ports are configurable via `.env`. Defaults are in `.env.example`.
 
+Every port is published on `BIND_ADDRESS`, `127.0.0.1` by default: only this machine can reach the stack.
+Apps running on the host use `localhost` as shown above; apps in containers join the `observability` network
+(see below) instead of going through the host. Set `BIND_ADDRESS=0.0.0.0` only on a trusted network:
+Prometheus (with its lifecycle API), Loki, Tempo and the OTel Collector have no authentication.
+`make check` proves these rules on the rendered config (CI runs it too).
+
 ### Persistent data
 
 Named Docker volumes store all data:
@@ -131,6 +138,13 @@ Named Docker volumes store all data:
 | `tempo_data` | Trace blocks |
 
 `make clean` removes all volumes. `make down` preserves them.
+
+The Grafana admin password is applied only when `grafana_data` is created. A stack started before this
+change keeps its old password (possibly `admin`); set the new one without losing data:
+
+```bash
+grep '^GRAFANA_ADMIN_PASSWORD=' .env | cut -d= -f2- | docker exec -i obs_grafana grafana cli admin reset-admin-password --password-from-stdin
+```
 
 ### Adding scrape targets
 

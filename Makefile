@@ -6,7 +6,7 @@ COMPOSE_FILE  := docker-compose.yml
 # Detect xdg-open / open for browser targets
 OPEN_CMD := $(shell command -v xdg-open 2>/dev/null || command -v open 2>/dev/null || echo echo)
 
-.PHONY: help setup up down status clean logs grafana prometheus loki tempo validate pull
+.PHONY: help setup up down status clean logs grafana prometheus loki tempo validate check pull
 
 ##@ General
 
@@ -24,6 +24,15 @@ setup: ## First-time setup: copy .env, pull images, validate config
 	  echo "  Edit .env if you need custom ports, then run: make up"; \
 	else \
 	  echo "  .env already exists — skipping copy"; \
+	fi
+	@if ! grep -Eq '^GRAFANA_ADMIN_PASSWORD=.+' .env; then \
+	  pw=$$(openssl rand -hex 16); \
+	  if grep -q '^GRAFANA_ADMIN_PASSWORD=' .env; then \
+	    sed -i.bak "s|^GRAFANA_ADMIN_PASSWORD=.*|GRAFANA_ADMIN_PASSWORD=$$pw|" .env && rm -f .env.bak; \
+	  else \
+	    echo "GRAFANA_ADMIN_PASSWORD=$$pw" >> .env; \
+	  fi; \
+	  echo "  Generated a random Grafana admin password in .env ('make status' shows it)."; \
 	fi
 	@echo ""
 	@echo "  Pulling images (this may take a few minutes on first run)..."
@@ -73,6 +82,9 @@ logs: ## Follow logs from all services
 validate: ## Validate docker-compose config
 	@echo "  Validating docker-compose configuration..."
 	@$(COMPOSE) config --quiet && echo "  Config is valid." || (echo "  ERROR: config validation failed"; exit 1)
+
+check: ## Prove the exposure rules: localhost-only ports, required Grafana password
+	@bash tests/check-exposure.sh
 
 pull: ## Pull latest images for all services
 	@$(COMPOSE) pull
