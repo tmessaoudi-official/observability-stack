@@ -1,10 +1,35 @@
+# Dependabot policy: version updates once a month, grouped per ecosystem (minor and patch together, majors apart);
+# security updates grouped per ecosystem, raised as soon as an advisory lands.
 version: 2
 updates:
-  - package-ecosystem: "docker"
+  # Service images of the compose file (the repository ships no Dockerfile)
+  - package-ecosystem: "docker-compose"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    groups:
+      docker-compose-minor-patch:
+        update-types: ["minor", "patch"]
+        patterns: ["*"]
+      docker-compose-major:
+        update-types: ["major"]
+        patterns: ["*"]
+      docker-compose-security:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions-minor-patch:
+        update-types: ["minor", "patch"]
+        patterns: ["*"]
+      github-actions-major:
+        update-types: ["major"]
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
